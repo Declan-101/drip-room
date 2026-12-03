@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, NavLink, Link } from 'react-router-dom';
 import './App.scss';
+import PhotoUpload from './PhotoUpload';
 const categories = ['Top', 'Bottom', 'Shoes', 'Outerwear', 'Accessory'];
 const outfitCategories = ['Top', 'Bottom', 'Shoes'];
 const starter = [
@@ -18,17 +19,20 @@ function Home({ items, outfits }) {
 function Wardrobe({ items, setItems }) {
   const [filter, setFilter] = useState('All');
   const [editing, setEditing] = useState(null);
+  const [photo, setPhoto] = useState('');
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [message, setMessage] = useState('');
   function save(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
     const name = data.get('name').trim();
+    if (photoBusy) { setMessage('Wait for your photo to finish preparing.'); return; }
     if (!name) { setMessage('Enter a clothing name.'); return; }
-    const item = { id: editing?.id || crypto.randomUUID(), name, category: data.get('category'), color: data.get('color') };
-    setItems(editing ? items.map(existing => existing.id === editing.id ? item : existing) : [...items, item]);
+    const item = { id: editing?.id || crypto.randomUUID(), name, category: data.get('category'), color: data.get('color'), photo };
+    if (!setItems(editing ? items.map(existing => existing.id === editing.id ? item : existing) : [...items, item])) return;
     setMessage(editing ? 'Item updated.' : 'Item added to your wardrobe.');
-    setEditing(null); form.reset();
+    setEditing(null); setPhoto(''); form.reset();
   }
   const visible = items.filter(item => filter === 'All' || item.category === filter);
   return <><div className="page-heading"><div><p className="eyebrow">YOUR COLLECTION</p><h1>My wardrobe</h1></div><label>Category<select value={filter} onChange={e => setFilter(e.target.value)}>{['All', ...categories].map(value => <option key={value}>{value}</option>)}</select></label></div>
@@ -37,11 +41,12 @@ function Wardrobe({ items, setItems }) {
       <label>Item name<input name="name" required maxLength="80" defaultValue={editing?.name || ''} placeholder="e.g. Blue denim jacket" /></label>
       <label>Category<select name="category" defaultValue={editing?.category || 'Top'}>{categories.map(value => <option key={value}>{value}</option>)}</select></label>
       <label>Colour<input name="color" type="color" defaultValue={editing?.color || '#a4b7a1'} /></label>
-      <button>{editing ? 'Save changes' : 'Add item'}</button>
-      {editing && <button type="button" className="secondary" onClick={() => { setEditing(null); setMessage('Editing cancelled.'); }}>Cancel</button>}
+      <div className="form-photo"><PhotoUpload value={photo} onChange={setPhoto} onBusy={setPhotoBusy} name={editing?.name || 'new clothing item'} /></div>
+      <button disabled={photoBusy}>{editing ? 'Save changes' : 'Add item'}</button>
+      {editing && <button type="button" className="secondary" onClick={() => { setEditing(null); setPhoto(''); setPhotoBusy(false); setMessage('Editing cancelled.'); }}>Cancel</button>}
     </form>
     <p role="status">{message}</p>
-    <div className="wardrobe-grid">{visible.map(item => <article className="piece" key={item.id}><div className="swatch" style={{ backgroundColor: item.color }}><span>{item.category}</span></div><h2>{item.name}</h2><p>{item.category}</p><div className="card-actions"><button className="text-button" aria-label={`Edit ${item.name}`} onClick={() => { setEditing(item); setMessage('Edit the item in the form above.'); }}>Edit</button><button className="text-button" onClick={() => { setItems(items.filter(other => other.id !== item.id)); if (editing?.id === item.id) setEditing(null); setMessage('Item removed. Saved outfits keep their original pieces.'); }} aria-label={`Remove ${item.name}`}>Remove</button></div></article>)}</div>
+    <div className="wardrobe-grid">{visible.map(item => <article className="piece" key={item.id}><PhotoUpload value={item.photo} name={item.name} onChange={photo => setItems(items.map(existing => existing.id === item.id ? { ...existing, photo } : existing))} /><h2>{item.name}</h2><p>{item.category}</p><div className="card-actions"><button className="text-button" aria-label={`Edit ${item.name}`} onClick={() => { setEditing(item); setPhoto(item.photo || ''); setPhotoBusy(false); setMessage('Edit the item in the form above.'); }}>Edit</button><button className="text-button" onClick={() => { setItems(items.filter(other => other.id !== item.id)); if (editing?.id === item.id) { setEditing(null); setPhoto(''); setPhotoBusy(false); } setMessage('Item removed. Saved outfits keep their original pieces.'); }} aria-label={`Remove ${item.name}`}>Remove</button></div></article>)}</div>
     {!visible.length && <p>{items.length ? 'No pieces in this category yet.' : 'Add your first piece to get started.'}</p>}</>;
 }
 function Builder({ items, outfits, setOutfits }) {
@@ -55,7 +60,7 @@ function Builder({ items, outfits, setOutfits }) {
     const pieces = outfitCategories.map(category => items.find(item => item.id === selection[category] && item.category === category));
     if (!name.trim() || pieces.some(piece => !piece)) { setMessage('Name your outfit and select a top, bottom, and shoes from your wardrobe.'); return; }
     const outfit = { id: editingId || crypto.randomUUID(), name: name.trim(), items: pieces.map(item => ({ ...item })) };
-    setOutfits(editingId ? outfits.map(existing => existing.id === editingId ? outfit : existing) : [...outfits, outfit]);
+    if (!setOutfits(editingId ? outfits.map(existing => existing.id === editingId ? outfit : existing) : [...outfits, outfit])) return;
     setMessage(editingId ? 'Outfit updated.' : 'Outfit saved.'); reset();
   }
   function edit(outfit) {
@@ -67,21 +72,20 @@ function Builder({ items, outfits, setOutfits }) {
   return <><p className="eyebrow">PUT IT TOGETHER</p><h1>Outfit builder</h1><h2>{editingId ? 'Edit saved outfit' : 'Create an outfit'}</h2><form onSubmit={save}>
     <div className="builder-grid">{outfitCategories.map(category => {
       const chosen = items.find(item => item.id === selection[category] && item.category === category);
-      return <label className="builder-slot" key={category}><div className="swatch" style={{ backgroundColor: chosen?.color || '#eae6df' }}>{chosen?.name || `Choose ${category.toLowerCase()}`}</div>{category}<select required value={chosen?.id || ''} onChange={e => setSelection({ ...selection, [category]: e.target.value })}><option value="">Select {category.toLowerCase()}</option>{items.filter(item => item.category === category).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>;
+      return <label className="builder-slot" key={category}><div className="swatch" style={{ backgroundColor: chosen?.color || '#eae6df' }}>{chosen?.photo ? <img className="clothing-photo" src={chosen.photo} alt={chosen.name} /> : chosen?.name || `Choose ${category.toLowerCase()}`}</div>{category}<select required value={chosen?.id || ''} onChange={e => setSelection({ ...selection, [category]: e.target.value })}><option value="">Select {category.toLowerCase()}</option>{items.filter(item => item.category === category).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>;
     })}</div>
     <div className="actions"><label>Outfit name<input name="name" required maxLength="80" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Friday casual" /></label><button>{editingId ? 'Save outfit changes' : 'Save outfit'}</button>{editingId && <button type="button" className="secondary" onClick={() => { reset(); setMessage('Editing cancelled.'); }}>Cancel</button>}</div></form>
     <p role="status">{message}</p><h2 className="saved-heading">Saved outfits</h2>
     {!outfits.length && <p>Your saved outfits will appear here.</p>}
-    <div className="outfit-list">{outfits.map(outfit => <article key={outfit.id}><h3>{outfit.name}</h3><p>{outfit.items.map(item => item.name).join(' + ')}</p><div className="card-actions"><button className="text-button" onClick={() => edit(outfit)}>Edit {outfit.name}</button><button className="text-button" onClick={() => { setOutfits(outfits.filter(other => other.id !== outfit.id)); if (editingId === outfit.id) reset(); setMessage('Outfit removed.'); }}>Remove {outfit.name}</button></div></article>)}</div></>;
+    <div className="outfit-list">{outfits.map(outfit => <article key={outfit.id}><h3>{outfit.name}</h3><div className="outfit-photos">{outfit.items.map(item => item.photo && <img key={item.id} src={item.photo} alt={item.name} />)}</div><p>{outfit.items.map(item => item.name).join(' + ')}</p><div className="card-actions"><button className="text-button" onClick={() => edit(outfit)}>Edit {outfit.name}</button><button className="text-button" onClick={() => { setOutfits(outfits.filter(other => other.id !== outfit.id)); if (editingId === outfit.id) reset(); setMessage('Outfit removed.'); }}>Remove {outfit.name}</button></div></article>)}</div></>;
 }
 export default function App() {
   const [items, updateItems] = useState(() => readSaved('drip-room-items', starter));
   const [outfits, updateOutfits] = useState(() => readSaved('drip-room-outfits', []));
   const [storageError, setStorageError] = useState('');
   function persist(key, value, update) {
-    update(value);
-    try { localStorage.setItem(key, JSON.stringify(value)); setStorageError(''); }
-    catch { setStorageError('Changes could not be saved on this device.'); }
+    try { localStorage.setItem(key, JSON.stringify(value)); update(value); setStorageError(''); return true; }
+    catch { setStorageError('Your browser storage is full or unavailable. This change was not saved. Remove some photos or use a smaller image.'); return false; }
   }
   const setItems = value => persist('drip-room-items', value, updateItems);
   const setOutfits = value => persist('drip-room-outfits', value, updateOutfits);
