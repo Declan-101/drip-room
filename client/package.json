@@ -5,36 +5,20 @@
   "dependencies": {
     "bootstrap": "5.3.8",
     "react": "19.3.1",
-    "react-cookie": "^8.0.1",
     "react-dom": "19.3.1",
-    "react-router-dom": "7.18.5",
-    "reactstrap": "9.2.3"
+    "react-router-dom": "7.18.5"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "postbuild": "node scripts/generate-sw.cjs",
-    "test": "react-scripts test --watchAll=false"
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
-  "jest": {
-    "moduleNameMapper": {
-      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js"
-    }
+    "start": "vite --host 127.0.0.1",
+    "build": "vite build && node scripts/generate-sw.cjs",
+    "test": "vitest run",
+    "preview": "vite preview --host 127.0.0.1"
   },
   "devDependencies": {
-    "react-scripts": "5.0.1",
-    "sass": "1.108.2"
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^31.0.1",
+    "sass": "1.108.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

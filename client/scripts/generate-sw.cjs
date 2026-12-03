@@ -1,7 +1,7 @@
 const fs=require('node:fs');const path=require('node:path');const crypto=require('node:crypto');
 const build=path.resolve(__dirname,'../build');
-const manifest=JSON.parse(fs.readFileSync(path.join(build,'asset-manifest.json'),'utf8'));
-const assets=[...new Set(['/', '/index.html','/offline.html','/manifest.json','/icon-192.png','/icon-512.png','/icon-maskable.png',...Object.values(manifest.files).filter(file=>!file.endsWith('.map')),...fs.readdirSync(path.join(build,'sample-clothes')).map(file=>'/sample-clothes/'+file)])];
+function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(dir,entry.name)):[path.join(dir,entry.name)]);}
+const assets=['/',...walk(build).filter(file=>!file.endsWith('.map')&&!file.endsWith('/sw.js')).map(file=>'/'+path.relative(build,file).split(path.sep).join('/'))];
 const hash=crypto.createHash('sha256');for(const asset of assets){if(asset!=='/')hash.update(fs.readFileSync(path.join(build,asset.slice(1))));}const version=hash.digest('hex').slice(0,12);
 const code=`const CACHE='drip-shell-${version}';const ASSETS=${JSON.stringify(assets)};
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));

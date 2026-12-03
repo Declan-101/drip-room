@@ -4,7 +4,7 @@ export default function InstallApp(){
  useEffect(()=>{
   const install=event=>{event.preventDefault();setPrompt(event);};const installed=()=>setPrompt(null);const online=()=>setOffline(!navigator.onLine);let mounted=true;
   window.addEventListener('beforeinstallprompt',install);window.addEventListener('appinstalled',installed);window.addEventListener('online',online);window.addEventListener('offline',online);
-  if('serviceWorker' in navigator&&process.env.NODE_ENV==='production')navigator.serviceWorker.register('/sw.js').then(registration=>{
+  if('serviceWorker' in navigator&&import.meta.env.PROD)navigator.serviceWorker.register('/sw.js').then(registration=>{
    if(!mounted)return;if(registration.waiting)setUpdate(registration.waiting);
    registration.addEventListener('updatefound',()=>{const worker=registration.installing;worker?.addEventListener('statechange',()=>{if(mounted&&worker.state==='installed'&&navigator.serviceWorker.controller)setUpdate(worker);});});
   }).catch(()=>{/* App still works online if installation is unavailable. */});
