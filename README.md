@@ -1,60 +1,63 @@
-# Drip Room — Project 3 frontend prototype
+# Drip Room
 
-Initial React/SASS implementation based on the submitted Drip Room proposal and three core screens: Home, My Wardrobe, and Outfit Builder.
+Your closet. Your style. A responsive React wardrobe app with a lime/forest visual direction from the Project 3 Task 1/2 proposal.
 
-## Current milestone
+## Features completed
 
-- Responsive SPA routes for the three screens.
-- Wardrobe form with required name, category, and colour; category filter, editing, and removal.
-- Outfit builder selects a top, bottom, and shoes and saves a named combination. Saved outfits can be edited without creating duplicates.
-- Local browser storage preserves prototype items/outfits after reload. Clothing cards accept uploaded photos, with colour swatches used in the outfit builder when no photo exists.
+- Clothing create, read, edit and delete; drag-and-drop or file-picker photos; category and style filtering, text search and colour selection.
+- Outfit builder with a required top/bottom/shoes and optional outerwear/accessory. Save, edit, cancel or remove named outfit snapshots; four editable examples and sourced sample clothing.
+- Signup, login and logout; salted scrypt password hashing; MongoDB-backed sessions and HttpOnly cookies; CSRF, request validation, rate limits and account ownership checks.
+- Private MongoDB storage for wardrobes, outfits and resized JPEG photos. A signed-in account works across devices when connected to the same deployed server.
+- Separate device demo with explicit import into an account. Old demo content is not silently mixed into a private wardrobe.
+- Installable PWA assets, update notification and public offline app shell. Private API responses and account photos are never stored in the service-worker cache.
+- SASS responsive styling, reduced-motion support, labelled forms, keyboard focus and live save/error notices.
+- Automated frontend, real MongoDB API/security tests, PWA cache checks, clean dependency audits and GitHub Actions checks.
 
-This is a **Task 3 frontend milestone**, not the final Project 3 delivery. No login or cloud account is simulated.
+## Run locally
 
-## Run
+Requires Node 24 and a running local MongoDB service.
 
 ```sh
-cd client
-npm ci
-PORT=3002 npm start
+npm ci --prefix client --include=dev
+npm ci --prefix server
+npm run build --prefix client
+cp server/.env.example server/.env
 ```
 
-Open http://localhost:3002. Production build: `npm run build`.
+Edit `server/.env`: set a random SESSION_SECRET with at least 32 characters. Do not commit the real file. Defaults use `mongodb://127.0.0.1:27017/drip_room` and `http://127.0.0.1:3008`.
 
-## Next milestones required before final submission
+```sh
+cd server
+npm start
+```
 
-1. Express/MongoDB/Mongoose API, per-user ownership, and form validation on the server.
-2. Signup, login, logout, password hashing, authorization, sessions, and cookies.
-3. Cloud image storage. Clothing photos and saved-outfit editing are complete in the browser prototype.
-4. Installable PWA, HTTPS hosting, and live server URL.
-5. Full security, accessibility, mobile, and end-to-end checks; publish final repository and site links.
+Open http://127.0.0.1:3008. For frontend editing, run `npm start --prefix client` from the repository root; Vite proxies API calls to port 3008. Production output is `client/build` and is served by Express.
 
-The lab Book List app is a separate project. Project 3 proposal/specifications remain in the parent folder.
+## Verify
 
-## December 3 lab milestone
+From the repository root, with local MongoDB available:
 
-Added wardrobe and saved-outfit editing with cancel controls. Existing IDs are retained. Saved outfits contain snapshots; removing or changing a wardrobe piece does not silently alter saved looks. Editing a look whose pieces were removed or reclassified requires choosing valid replacements. Browser checks passed for clothing and outfit edits after reload, cancellation, and required fields. Production build passed.
+```sh
+npm test --prefix client
+npm test --prefix server
+npm run build --prefix client
+node client/scripts/test-pwa.cjs
+npm audit --prefix client
+npm audit --prefix server --omit=dev
+```
 
-## Clothing photos
+Backend tests create and remove isolated `drip_api_test_*` and `drip_models_test_*` databases. They never create a real user account. They cover hashed passwords, cookies, login/logout, CSRF, cross-origin rejection, ownership isolation, revision conflicts, validation, image decoding/resizing and private photo access. Frontend checks include account switching and authenticated saves in addition to clothing/photo behaviour.
 
-Drop one image on a wardrobe card to attach/replace its photo, or use Choose photo (including the system Photos library). The add/edit form accepts a photo too. Photos appear in the outfit builder and newly saved outfit snapshots. Existing saved snapshots are intentionally unchanged until edited and saved again.
+## Photo and storage behaviour
 
-JPG, PNG and WebP files up to 20 MB are decoded and resized to at most 1000 pixels, then saved as JPEG. HEIC must be exported as JPG first. Images stay in this browser's local storage, not a server or synced account. Storage failure preserves the previous saved state and displays an error.
+Choose JPG, PNG or WebP up to 20 MB. The browser reduces photos to at most 1000 pixels and the server validates/re-encodes account uploads. HEIC should be exported as JPG first. Account image bytes are stored in MongoDB; sample photos are bundled files with provenance in [SAMPLE-PHOTOS.md](SAMPLE-PHOTOS.md). No filesystem upload directory or paid image service is required.
 
-Validation: production build passed; five automated tests cover resizing, invalid/oversized files, drag-and-drop, multiple-file rejection and storage failure. Real browser file selection, image display, reload persistence and removal were verified with a temporary sample image.
+The device demo stays in this browser and can run offline once the app shell is cached. Account changes require a connection; failed saves leave the previous state intact. Concurrent tab changes return a conflict instead of overwriting newer data. Saved outfits retain clothing snapshots: removing a wardrobe item does not delete the saved look; editing requires replacement pieces if the original is missing.
 
-Run checks from client: `CI=true ./node_modules/.bin/react-scripts test --watchAll=false --runInBand`.
+## Deployment and submission status
 
-## Sample wardrobe
+[DEPLOYMENT.md](DEPLOYMENT.md) and `render.yaml` prepare a Render Node service plus MongoDB Atlas. Production enforces an HTTPS origin and Secure session cookies. Real deployment still requires connecting the owner's Render/GitHub and Atlas accounts, setting the private database URI and exact HTTPS APP_ORIGIN, and verifying the live URL. Local test results are not proof of a live deployment.
 
-Seven sample pieces with bundled online photos cover tops, bottoms, shoes, outerwear and accessories. New browsers start with these pieces. Existing wardrobes can use Add sample clothes; existing items and edited samples are preserved, and repeated clicks do not duplicate entries. Photo source links appear on sample cards; provenance is recorded in SAMPLE-PHOTOS.md.
+Final submission needs the GitHub URL and verified HTTPS app URL. This repository remains private, so the professor needs access. No GAP submission or repository visibility change has been made.
 
-## Example outfits
-
-Outfit Builder offers Add example outfits: four editable snapshots with photos, optional outerwear/accessory slots, and no duplicate example IDs. It also fills missing photos on the unchanged original Black jeans and Everyday sneakers items. Existing uploaded photos, renamed wardrobe items, and saved looks are preserved. Top, bottom and shoes remain required; layers are optional.
-
-Verified: production build, nine automated checks, saved examples across reload and prefilled five-slot editing in Chrome.
-
-## Visual direction
-
-Restyled against the Task 1/2 proposal: bright lime, near-black/forest, bold Good Fits / Already Yours headline, clothing collage, subtle grid/gradient backgrounds and orbit artwork. Wardrobe and builder use matching rounded panels, photo cards and lime controls. Responsive layouts include stacked mobile cards and reduced-motion support. Production build passed; Chrome home, wardrobe and builder views inspected.
+Optional future improvements include password recovery/email verification, broader image formats and advanced outfit recommendations. These are separate from the requested class feature set.
