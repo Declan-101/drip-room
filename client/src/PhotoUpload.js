@@ -47,14 +47,14 @@ export default function PhotoUpload({ value, onChange, name = 'clothing', onBusy
     try {
       const photo = await preparePhoto(files[0]);
       if (current !== request.current) return;
-      const saved = latestChange.current(photo);
+      const saved = await latestChange.current(photo);
       setMessage(saved === false ? 'Photo could not be saved. Free some browser storage and try again.' : 'Photo ready.');
     } catch (error) { if (current === request.current) setMessage(error.message); }
     finally { if (current === request.current) { setBusy(false); onBusy?.(false); } }
   }
   return <div className={`photo-upload ${dragging ? 'dragging' : ''}`} onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDragging(true); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false); }} onDrop={event => { event.preventDefault(); setDragging(false); receive(event.dataTransfer.files); }}>
     {value ? <img className="clothing-photo" src={value} alt={name} /> : <div className="photo-placeholder">Drop a clothing photo here</div>}
-    <div className="photo-controls"><button type="button" className="secondary" disabled={busy} onClick={() => input.current.click()}>{busy ? 'Preparing…' : value ? 'Replace photo' : 'Choose photo'}</button>{value && <button type="button" className="text-button" disabled={busy} onClick={() => { const saved = onChange(''); setMessage(saved === false ? 'Photo could not be removed.' : 'Photo removed.'); }}>Remove photo</button>}</div>
+    <div className="photo-controls"><button type="button" className="secondary" disabled={busy} onClick={() => input.current.click()}>{busy ? 'Preparing…' : value ? 'Replace photo' : 'Choose photo'}</button>{value && <button type="button" className="text-button" disabled={busy} onClick={async () => { const saved = await onChange(''); setMessage(saved === false ? 'Photo could not be removed.' : 'Photo removed.'); }}>Remove photo</button>}</div>
     <input ref={input} className="photo-input" type="file" accept="image/jpeg,image/png,image/webp" aria-label={`Choose photo for ${name}`} onChange={event => { receive(event.target.files); event.target.value = ''; }} />
     <small>Drag a photo here or choose one from your library. JPG, PNG or WebP.</small><span className="photo-status" role="status">{message}</span>
   </div>;

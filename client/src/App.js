@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, NavLink, Link } from 'react-router-dom';
 import './App.scss';
 import PhotoUpload from './PhotoUpload';
+import AccountForm from './AccountForm';
+import { request } from './api';
 import { sampleClothes, addMissingSamples } from './sampleClothes';
 import { prepareExampleWardrobe, addExampleOutfits } from './exampleOutfits';
 const categories = ['Top', 'Bottom', 'Shoes', 'Outerwear', 'Accessory'];
@@ -26,7 +28,7 @@ function Wardrobe({ items, setItems }) {
   const [photo, setPhoto] = useState('');
   const [photoBusy, setPhotoBusy] = useState(false);
   const [message, setMessage] = useState('');
-  function save(event) {
+  async function save(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -34,13 +36,13 @@ function Wardrobe({ items, setItems }) {
     if (photoBusy) { setMessage('Wait for your photo to finish preparing.'); return; }
     if (!name) { setMessage('Enter a clothing name.'); return; }
     const item = { ...(editing || {}), id: editing?.id || crypto.randomUUID(), name, category: data.get('category'), color: data.get('color'), photo };
-    if (!setItems(editing ? items.map(existing => existing.id === editing.id ? item : existing) : [...items, item])) return;
+    if (!await setItems(editing ? items.map(existing => existing.id === editing.id ? item : existing) : [...items, item])) return;
     setMessage(editing ? 'Item updated.' : 'Item added to your wardrobe.');
     setEditing(null); setPhoto(''); form.reset();
   }
   const visible = items.filter(item => filter === 'All' || item.category === filter);
   return <><div className="page-heading"><div><p className="eyebrow">YOUR COLLECTION</p><h1>YOUR <em>ROTATION.</em></h1><p className="page-intro">Every piece, in one place. Make it yours.</p></div><label>Category<select value={filter} onChange={e => setFilter(e.target.value)}>{['All', ...categories].map(value => <option key={value}>{value}</option>)}</select></label></div>
-    <div className="sample-wardrobe"><p>Try different looks with sample clothes, or add your own photos.</p><button type="button" className="secondary" onClick={() => { const next = addMissingSamples(items); if (setItems(next)) setMessage(next.length === items.length ? 'All sample clothes are already in your wardrobe.' : 'Sample clothes added. Your existing items are unchanged.'); }}>Add sample clothes</button></div>
+    <div className="sample-wardrobe"><p>Try different looks with sample clothes, or add your own photos.</p><button type="button" className="secondary" onClick={async () => { const next = addMissingSamples(items); if (await setItems(next)) setMessage(next.length === items.length ? 'All sample clothes are already in your wardrobe.' : 'Sample clothes added. Your existing items are unchanged.'); }}>Add sample clothes</button></div>
     <h2 id="item-form-heading">{editing ? `Edit ${editing.name}` : 'Add a piece'}</h2>
     <form key={editing?.id || 'new'} className="add-form" onSubmit={save} aria-labelledby="item-form-heading">
       <label>Item name<input name="name" required maxLength="80" defaultValue={editing?.name || ''} placeholder="e.g. Blue denim jacket" /></label>
@@ -51,7 +53,7 @@ function Wardrobe({ items, setItems }) {
       {editing && <button type="button" className="secondary" onClick={() => { setEditing(null); setPhoto(''); setPhotoBusy(false); setMessage('Editing cancelled.'); }}>Cancel</button>}
     </form>
     <p role="status">{message}</p>
-    <div className="wardrobe-grid">{visible.map(item => <article className="piece" key={item.id}><PhotoUpload value={item.photo} name={item.name} onChange={photo => setItems(items.map(existing => existing.id === item.id ? { ...existing, photo } : existing))} /><h2>{item.name}</h2><p>{item.category}{item.sample && <span className="sample-tag">Sample</span>}</p>{item.source && <a className="photo-credit" href={item.source} target="_blank" rel="noreferrer">Photo source ↗</a>}<div className="card-actions"><button className="text-button" aria-label={`Edit ${item.name}`} onClick={() => { setEditing(item); setPhoto(item.photo || ''); setPhotoBusy(false); setMessage('Edit the item in the form above.'); }}>Edit</button><button className="text-button" onClick={() => { setItems(items.filter(other => other.id !== item.id)); if (editing?.id === item.id) { setEditing(null); setPhoto(''); setPhotoBusy(false); } setMessage('Item removed. Saved outfits keep their original pieces.'); }} aria-label={`Remove ${item.name}`}>Remove</button></div></article>)}</div>
+    <div className="wardrobe-grid">{visible.map(item => <article className="piece" key={item.id}><PhotoUpload value={item.photo} name={item.name} onChange={photo => setItems(items.map(existing => existing.id === item.id ? { ...existing, photo } : existing))} /><h2>{item.name}</h2><p>{item.category}{item.sample && <span className="sample-tag">Sample</span>}</p>{item.source && <a className="photo-credit" href={item.source} target="_blank" rel="noreferrer">Photo source ↗</a>}<div className="card-actions"><button className="text-button" aria-label={`Edit ${item.name}`} onClick={() => { setEditing(item); setPhoto(item.photo || ''); setPhotoBusy(false); setMessage('Edit the item in the form above.'); }}>Edit</button><button className="text-button" onClick={async () => { if (!await setItems(items.filter(other => other.id !== item.id))) return; if (editing?.id === item.id) { setEditing(null); setPhoto(''); setPhotoBusy(false); } setMessage('Item removed. Saved outfits keep their original pieces.'); }} aria-label={`Remove ${item.name}`}>Remove</button></div></article>)}</div>
     {!visible.length && <p>{items.length ? 'No pieces in this category yet.' : 'Add your first piece to get started.'}</p>}</>;
 }
 function Builder({ items, outfits, setOutfits, onAddExamples }) {
@@ -60,12 +62,12 @@ function Builder({ items, outfits, setOutfits, onAddExamples }) {
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   function reset() { setEditingId(null); setName(''); setSelection({}); }
-  function save(event) {
+  async function save(event) {
     event.preventDefault();
     const pieces = outfitCategories.map(category => items.find(item => item.id === selection[category] && item.category === category)).filter(Boolean);
     if (!name.trim() || requiredCategories.some(category => !pieces.some(piece => piece.category === category)) || outfitCategories.some(category => selection[category] && !pieces.some(piece => piece.category === category))) { setMessage('Name your outfit and select a top, bottom, and shoes from your wardrobe.'); return; }
     const outfit = { id: editingId || crypto.randomUUID(), name: name.trim(), items: pieces.map(item => ({ ...item })) };
-    if (!setOutfits(editingId ? outfits.map(existing => existing.id === editingId ? outfit : existing) : [...outfits, outfit])) return;
+    if (!await setOutfits(editingId ? outfits.map(existing => existing.id === editingId ? outfit : existing) : [...outfits, outfit])) return;
     setMessage(editingId ? 'Outfit updated.' : 'Outfit saved.'); reset();
   }
   function edit(outfit) {
@@ -74,7 +76,7 @@ function Builder({ items, outfits, setOutfits, onAddExamples }) {
     setSelection(selected); setName(outfit.name); setEditingId(outfit.id);
     setMessage(outfit.items.some(piece => selected[piece.category] !== piece.id) ? 'One or more original pieces are no longer in your wardrobe. Choose replacements before saving.' : 'Edit your outfit in the form above.');
   }
-  return <><div className="builder-heading"><p className="eyebrow">PUT IT TOGETHER</p><h1>BUILD YOUR<br /><em>NEXT FIT.</em></h1><p className="page-intro">Good style is a combination. Find yours.</p></div><div className="sample-wardrobe"><p>Start from an example or combine your own pieces. Jacket and accessory are optional.</p><button type="button" className="secondary" onClick={() => { if (onAddExamples()) setMessage('Example outfits are ready below. Click Edit to try different combinations.'); }}>Add example outfits</button></div><h2>{editingId ? 'Edit saved outfit' : 'Create an outfit'}</h2><form onSubmit={save}>
+  return <><div className="builder-heading"><p className="eyebrow">PUT IT TOGETHER</p><h1>BUILD YOUR<br /><em>NEXT FIT.</em></h1><p className="page-intro">Good style is a combination. Find yours.</p></div><div className="sample-wardrobe"><p>Start from an example or combine your own pieces. Jacket and accessory are optional.</p><button type="button" className="secondary" onClick={async () => { if (await onAddExamples()) setMessage('Example outfits are ready below. Click Edit to try different combinations.'); }}>Add example outfits</button></div><h2>{editingId ? 'Edit saved outfit' : 'Create an outfit'}</h2><form onSubmit={save}>
     <div className="builder-grid">{outfitCategories.map(category => {
       const chosen = items.find(item => item.id === selection[category] && item.category === category);
       return <label className="builder-slot" key={category}><div className="swatch" style={{ backgroundColor: chosen?.color || '#eae6df' }}>{chosen?.photo ? <img className="clothing-photo" src={chosen.photo} alt={chosen.name} /> : chosen?.name || `Choose ${category.toLowerCase()}`}</div>{category}{!requiredCategories.includes(category) && ' (optional)'}<select required={requiredCategories.includes(category)} value={chosen?.id || ''} onChange={e => setSelection({ ...selection, [category]: e.target.value })}><option value="">{requiredCategories.includes(category) ? `Select ${category.toLowerCase()}` : `No ${category.toLowerCase()}`}</option>{items.filter(item => item.category === category).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>;
@@ -82,22 +84,55 @@ function Builder({ items, outfits, setOutfits, onAddExamples }) {
     <div className="actions"><label>Outfit name<input name="name" required maxLength="80" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Friday casual" /></label><button>{editingId ? 'Save outfit changes' : 'Save outfit'}</button>{editingId && <button type="button" className="secondary" onClick={() => { reset(); setMessage('Editing cancelled.'); }}>Cancel</button>}</div></form>
     <p role="status">{message}</p><h2 className="saved-heading">Saved outfits</h2>
     {!outfits.length && <p>Your saved outfits will appear here.</p>}
-    <div className="outfit-list">{outfits.map(outfit => <article key={outfit.id}><h3>{outfit.name}{outfit.example && <span className="sample-tag">Example</span>}</h3><div className="outfit-photos">{outfit.items.map(item => item.photo && <img key={item.id} src={item.photo} alt={item.name} />)}</div><p>{outfit.items.map(item => item.name).join(' + ')}</p><div className="card-actions"><button className="text-button" onClick={() => edit(outfit)}>Edit {outfit.name}</button><button className="text-button" onClick={() => { setOutfits(outfits.filter(other => other.id !== outfit.id)); if (editingId === outfit.id) reset(); setMessage('Outfit removed.'); }}>Remove {outfit.name}</button></div></article>)}</div></>;
+    <div className="outfit-list">{outfits.map(outfit => <article key={outfit.id}><h3>{outfit.name}{outfit.example && <span className="sample-tag">Example</span>}</h3><div className="outfit-photos">{outfit.items.map(item => item.photo && <img key={item.id} src={item.photo} alt={item.name} />)}</div><p>{outfit.items.map(item => item.name).join(' + ')}</p><div className="card-actions"><button className="text-button" onClick={() => edit(outfit)}>Edit {outfit.name}</button><button className="text-button" onClick={async () => { if (!await setOutfits(outfits.filter(other => other.id !== outfit.id))) return; if (editingId === outfit.id) reset(); setMessage('Outfit removed.'); }}>Remove {outfit.name}</button></div></article>)}</div></>;
 }
 export default function App() {
   const [items, updateItems] = useState(() => readSaved('drip-room-items', starter));
   const [outfits, updateOutfits] = useState(() => readSaved('drip-room-outfits', []));
   const [storageError, setStorageError] = useState('');
-  function persist(key, value, update) {
-    try { localStorage.setItem(key, JSON.stringify(value)); update(value); setStorageError(''); return true; }
-    catch { setStorageError('Your browser storage is full or unavailable. This change was not saved. Remove some photos or use a smaller image.'); return false; }
+  const [user, setUser] = useState(null);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [accountReady, setAccountReady] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const snapshot = useRef({ items, outfits, revision: 0 });
+  const savingRef = useRef(false);
+  function apply(data) { snapshot.current = data; updateItems(data.items); updateOutfits(data.outfits); }
+  async function loadAccount(account) {
+    const data = await request('/wardrobe'); apply(data); setUser(account); setAccountOpen(false); setStorageError('');
   }
-  const setItems = value => persist('drip-room-items', value, updateItems);
-  const setOutfits = value => persist('drip-room-outfits', value, updateOutfits);
-  function installExamples() {
-    const wardrobe = prepareExampleWardrobe(items);
-    if (!setItems(wardrobe)) return false;
-    return setOutfits(addExampleOutfits(wardrobe, outfits));
+  useEffect(() => {
+    let active = true;
+    request('/auth/session').then(async data => {
+      if (!active) return;
+      if (data.user) { const wardrobe = await request('/wardrobe'); if (active) { apply(wardrobe); setUser(data.user); } }
+    }).catch(error => { if (active) setStorageError(error.message); }).finally(() => { if (active) setAccountReady(true); });
+    return () => { active = false; };
+  }, []);
+  async function persistData(next) {
+    if (savingRef.current) { setStorageError('Wait for the current change to finish saving.'); return false; }
+    if (!accountReady) { setStorageError('Your wardrobe is still loading. Please wait.'); return false; }
+    savingRef.current = true; setSaving(true);
+    try {
+      if (user) { const saved = await request('/wardrobe', {method:'PUT',body:{...next,revision:snapshot.current.revision}}); apply(saved); }
+      else {
+        // Keep the account and the device demo separate.
+        const oldItems=localStorage.getItem('drip-room-items');
+        localStorage.setItem('drip-room-items',JSON.stringify(next.items));
+        try { localStorage.setItem('drip-room-outfits',JSON.stringify(next.outfits)); }
+        catch(error) { if(oldItems===null)localStorage.removeItem('drip-room-items');else localStorage.setItem('drip-room-items',oldItems);throw error; }
+        apply({...next,revision:0});
+      }
+      setStorageError(''); return true;
+    } catch (error) { setStorageError(error.message || 'Your browser storage is full. Remove some photos and try again.'); return false; }
+    finally { savingRef.current=false;setSaving(false); }
   }
-  return <BrowserRouter><header><Link className="brand" to="/">DRIP ROOM<span>THE DIGITAL WARDROBE</span></Link><nav aria-label="Main navigation"><NavLink to="/">Home</NavLink><NavLink to="/wardrobe">My Wardrobe</NavLink><NavLink to="/builder">Outfit Builder</NavLink></nav></header><main>{storageError && <p role="alert">{storageError}</p>}<Routes><Route path="/" element={<Home items={items} outfits={outfits} />} /><Route path="/wardrobe" element={<Wardrobe items={items} setItems={setItems} />} /><Route path="/builder" element={<Builder items={items} outfits={outfits} setOutfits={setOutfits} onAddExamples={installExamples} />} /><Route path="*" element={<><h1>Page not found</h1><Link to="/">Home</Link></>} /></Routes></main><footer><strong>YOUR CLOSET. YOUR STYLE.</strong><span>DRIP ROOM / Declan Wilde · Project 3</span></footer></BrowserRouter>;
+  const setItems = value => persistData({items:value,outfits:snapshot.current.outfits});
+  const setOutfits = value => persistData({items:snapshot.current.items,outfits:value});
+  async function installExamples() { const wardrobe=prepareExampleWardrobe(items);return persistData({items:wardrobe,outfits:addExampleOutfits(wardrobe,outfits)}); }
+  async function logout() {
+    if(savingRef.current)return;
+    try { await request('/auth/logout',{method:'POST'});setUser(null);apply({items:readSaved('drip-room-items',starter),outfits:readSaved('drip-room-outfits',[]),revision:0});await request('/auth/session');setStorageError(''); }
+    catch(error) { setStorageError(error.message); }
+  }
+  return <BrowserRouter><header><Link className="brand" to="/">DRIP ROOM<span>THE DIGITAL WARDROBE</span></Link><nav aria-label="Main navigation"><NavLink to="/">Home</NavLink><NavLink to="/wardrobe">My Wardrobe</NavLink><NavLink to="/builder">Outfit Builder</NavLink></nav><div className="account-controls">{user?<><span>{user.name}</span><button className="secondary" disabled={saving} onClick={logout}>Sign out</button></>:<button disabled={!accountReady} onClick={()=>setAccountOpen(true)}>Sign in / Join</button>}</div></header><main><p className="sync-status" role="status">{saving?'Saving…':user?'Private wardrobe · saved to your account':accountReady?'Device demo · sign in to save across devices':'Loading your wardrobe…'}</p>{storageError&&<p role="alert">{storageError}</p>}{accountOpen?<AccountForm onSuccess={loadAccount} onClose={()=>setAccountOpen(false)}/>:<Routes><Route path="/" element={<Home items={items} outfits={outfits}/>}/><Route path="/wardrobe" element={<Wardrobe items={items} setItems={setItems}/>}/><Route path="/builder" element={<Builder items={items} outfits={outfits} setOutfits={setOutfits} onAddExamples={installExamples}/>}/><Route path="*" element={<><h1>Page not found</h1><Link to="/">Home</Link></>}/></Routes>}</main><footer><strong>YOUR CLOSET. YOUR STYLE.</strong><span>DRIP ROOM / Declan Wilde · Project 3</span></footer></BrowserRouter>;
 }
