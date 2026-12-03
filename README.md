@@ -48,3 +48,9 @@ Run checks from client: `CI=true ./node_modules/.bin/react-scripts test --watchA
 ## Sample wardrobe
 
 Seven sample pieces with bundled online photos cover tops, bottoms, shoes, outerwear and accessories. New browsers start with these pieces. Existing wardrobes can use Add sample clothes; existing items and edited samples are preserved, and repeated clicks do not duplicate entries. Photo source links appear on sample cards; provenance is recorded in SAMPLE-PHOTOS.md.
+
+## Example outfits
+
+Outfit Builder offers Add example outfits: four editable snapshots with photos, optional outerwear/accessory slots, and no duplicate example IDs. It also fills missing photos on the unchanged original Black jeans and Everyday sneakers items. Existing uploaded photos, renamed wardrobe items, and saved looks are preserved. Top, bottom and shoes remain required; layers are optional.
+
+Verified: production build, nine automated checks, saved examples across reload and prefilled five-slot editing in Chrome.

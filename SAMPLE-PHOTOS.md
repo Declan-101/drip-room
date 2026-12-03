@@ -7,3 +7,5 @@ Downloaded December 3, 2026 for the local classroom prototype. These are illustr
 - Denim jacket: Mikael Monjour / Pexels, https://www.pexels.com/photo/hanging-denim-jacket-in-close-up-photography-11096066/
 
 The Pexels photos are free stock photos; DummyJSON assets are sample catalogue imagery. Keep provenance with the demo and review third-party image rights before commercial deployment.
+
+Additional original-item photos: Black jeans, Pixabay / Pexels https://www.pexels.com/photo/black-denim-jeans-on-white-panel-65676/; Everyday sneakers, DummyJSON product 92 https://dummyjson.com/products/92.
