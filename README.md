@@ -54,3 +54,7 @@ Seven sample pieces with bundled online photos cover tops, bottoms, shoes, outer
 Outfit Builder offers Add example outfits: four editable snapshots with photos, optional outerwear/accessory slots, and no duplicate example IDs. It also fills missing photos on the unchanged original Black jeans and Everyday sneakers items. Existing uploaded photos, renamed wardrobe items, and saved looks are preserved. Top, bottom and shoes remain required; layers are optional.
 
 Verified: production build, nine automated checks, saved examples across reload and prefilled five-slot editing in Chrome.
+
+## Visual direction
+
+Restyled against the Task 1/2 proposal: bright lime, near-black/forest, bold Good Fits / Already Yours headline, clothing collage, subtle grid/gradient backgrounds and orbit artwork. Wardrobe and builder use matching rounded panels, photo cards and lime controls. Responsive layouts include stacked mobile cards and reduced-motion support. Production build passed; Chrome home, wardrobe and builder views inspected.
