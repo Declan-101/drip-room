@@ -33,3 +33,14 @@ test('logout invalidates the server session, and login restores the correct acco
  const login=await a.post('/api/auth/login').set('X-CSRF-Token',ta).send({email:'A@example.test',password:'long-test-password'});assert.equal(login.status,200);ta=login.body.csrf;
  assert.equal((await a.get('/api/wardrobe')).body.items[0].name,'Updated top');
 });
+test('uploaded photos are decoded, stored privately, preserved with outfits and denied to other users',async()=>{
+ const {default:sharp}=await import('sharp');const bytes=await sharp({create:{width:1800,height:1200,channels:3,background:'#123456'}}).png().toBuffer();
+ const upload=await a.post('/api/photos').set('X-CSRF-Token',ta).send({photo:'data:image/png;base64,'+bytes.toString('base64')});assert.equal(upload.status,201);
+ const photo=await a.get(upload.body.photo);assert.equal(photo.status,200);assert.equal(photo.headers['content-type'],'image/jpeg');const meta=await sharp(photo.body).metadata();assert.equal(meta.width,1000);
+ assert.equal((await b.get(upload.body.photo)).status,404);assert.equal((await supertest(app).get(upload.body.photo)).status,401);
+ assert.equal((await a.post('/api/photos').set('X-CSRF-Token',ta).send({photo:'data:image/png;base64,bm90YW5pbWFnZQ=='})).status,400);
+ const before=(await a.get('/api/wardrobe')).body;const pieces=[{...item('top','Top'),photo:upload.body.photo},item('bottom','Bottom'),item('shoe','Shoes')];
+ const saved=await a.put('/api/wardrobe').set('X-CSRF-Token',ta).send({...before,items:pieces,outfits:[{id:'photo-look',name:'Photo outfit',items:pieces}]});assert.equal(saved.status,200);
+ const {Photo}=await import('../src/models.js');assert.equal((await Photo.findById(upload.body.photo.split('/').pop())).expiresAt,undefined);
+ const second=(await b.get('/api/wardrobe')).body;assert.equal((await b.put('/api/wardrobe').set('X-CSRF-Token',tb).send({...second,items:[pieces[0]]})).status,400);
+});

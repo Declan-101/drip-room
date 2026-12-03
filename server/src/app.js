@@ -9,6 +9,7 @@ import mongoose from 'mongoose';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { User, Wardrobe, Photo, wardrobeInput, publicWardrobe } from './models.js';
+import { savePhoto, getPhoto } from './photos.js';
 import { hashPassword, verifyPassword } from './passwords.js';
 const loginInput=z.object({email:z.email().max(254).transform(value=>value.toLowerCase()),password:z.string().min(10).max(128)}).strict();
 const signupInput=loginInput.extend({name:z.string().trim().min(1).max(80)});
@@ -46,13 +47,19 @@ export function createApp({mongoUrl,secret,production=false,appOrigin='http://12
  });
  app.post('/api/auth/logout',async(req,res)=>{await new Promise((resolve,reject)=>req.session.destroy(error=>error?reject(error):resolve()));res.clearCookie('drip.sid',{httpOnly:true,secure:production,sameSite:'lax'});res.json({ok:true});});
  app.use('/api',(req,res,next)=>req.session.userId?next():res.status(401).json({error:'Sign in to access your wardrobe.'}));
+ app.post('/api/photos',rateLimit({windowMs:15*60*1000,limit:100,standardHeaders:'draft-8',legacyHeaders:false}),savePhoto);
+ app.get('/api/photos/:id',getPhoto);
  app.get('/api/wardrobe',async(req,res)=>{const doc=await Wardrobe.findOneAndUpdate({owner:req.session.userId},{$setOnInsert:{items:[],outfits:[],revision:0}},{upsert:true,returnDocument:'after',setDefaultsOnInsert:true});res.json(publicWardrobe(doc));});
  app.put('/api/wardrobe',async(req,res)=>{
   const input=wardrobeInput.parse(req.body);
   const photoIds=[...new Set([...input.items,...input.outfits.flatMap(outfit=>outfit.items)].map(item=>item.photo).filter(value=>value?.startsWith('/api/photos/')).map(value=>value.split('/').pop()))];
   if(photoIds.length && await Photo.countDocuments({_id:{$in:photoIds},owner:req.session.userId})!==photoIds.length)return res.status(400).json({error:'One or more photos are unavailable to this account.'});
   const doc=await Wardrobe.findOneAndUpdate({owner:req.session.userId,revision:input.revision},{$set:{items:input.items,outfits:input.outfits},$inc:{revision:1}},{returnDocument:'after',runValidators:true});
-  if(!doc)return res.status(409).json({error:'Your wardrobe changed in another tab. Reload to get the latest version before editing.'});res.json(publicWardrobe(doc));
+  if(!doc)return res.status(409).json({error:'Your wardrobe changed in another tab. Reload to get the latest version before editing.'});
+  // Retain referenced snapshots; allow abandoned uploads and removed photos to expire after a day.
+  await Photo.updateMany({owner:req.session.userId,_id:{$in:photoIds}},{$unset:{expiresAt:1}});
+  await Photo.updateMany({owner:req.session.userId,_id:{$nin:photoIds},expiresAt:{$exists:false}},{$set:{expiresAt:new Date(Date.now()+24*60*60*1000)}});
+  res.json(publicWardrobe(doc));
  });
  app.use('/api',(_req,res)=>res.status(404).json({error:'Not found.'}));
  app.use(express.static(clientDir,{index:false,setHeaders(res,file){if(file.endsWith('sw.js')||file.endsWith('index.html'))res.setHeader('Cache-Control','no-cache');}}));

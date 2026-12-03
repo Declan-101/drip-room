@@ -6,3 +6,15 @@ export async function request(path, { method = 'GET', body } = {}) {
   if (!response.ok) { const error = new Error(data.error || 'Could not save. Try again.'); error.status = response.status; throw error; }
   return data;
 }
+
+export async function uploadWardrobePhotos(data) {
+  const converted = new Map();
+  async function itemWithPhoto(item) {
+    if (!item.photo?.startsWith('data:')) return item;
+    if (!converted.has(item.photo)) converted.set(item.photo, request('/photos', {method:'POST',body:{photo:item.photo}}).then(data=>data.photo));
+    return {...item, photo:await converted.get(item.photo)};
+  }
+  const items=[];for(const item of data.items)items.push(await itemWithPhoto(item));
+  const outfits=[];for(const outfit of data.outfits){const pieces=[];for(const item of outfit.items)pieces.push(await itemWithPhoto(item));outfits.push({...outfit,items:pieces});}
+  return {...data,items,outfits};
+}
