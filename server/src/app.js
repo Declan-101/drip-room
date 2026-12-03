@@ -18,7 +18,7 @@ const newToken=()=>randomBytes(32).toString('hex');
 const regenerate=req=>new Promise((resolve,reject)=>req.session.regenerate(error=>error?reject(error):resolve()));
 const saveSession=req=>new Promise((resolve,reject)=>req.session.save(error=>error?reject(error):resolve()));
 export function createApp({mongoUrl,secret,production=false,appOrigin='http://127.0.0.1:3010',clientDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../client/build')}) {
- if(!secret||secret.length<32)throw new Error('SESSION_SECRET must contain at least 32 characters.');
+ if(!secret||secret.length<32||secret.startsWith('replace-with-'))throw new Error('SESSION_SECRET must contain at least 32 characters.');
  const app=express();if(production)app.set('trust proxy',1);app.disable('x-powered-by');
  app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],imgSrc:["'self'",'data:','blob:'],styleSrc:["'self'","'unsafe-inline'"],scriptSrc:["'self'"],connectSrc:["'self'"],upgradeInsecureRequests:production?[]:null}},strictTransportSecurity:production?undefined:false}));
  app.use('/api',(req,res,next)=>{res.set('Cache-Control','no-store');next();});
