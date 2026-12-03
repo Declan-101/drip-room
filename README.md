@@ -44,3 +44,7 @@ JPG, PNG and WebP files up to 20 MB are decoded and resized to at most 1000 pixe
 Validation: production build passed; five automated tests cover resizing, invalid/oversized files, drag-and-drop, multiple-file rejection and storage failure. Real browser file selection, image display, reload persistence and removal were verified with a temporary sample image.
 
 Run checks from client: `CI=true ./node_modules/.bin/react-scripts test --watchAll=false --runInBand`.
+
+## Sample wardrobe
+
+Seven sample pieces with bundled online photos cover tops, bottoms, shoes, outerwear and accessories. New browsers start with these pieces. Existing wardrobes can use Add sample clothes; existing items and edited samples are preserved, and repeated clicks do not duplicate entries. Photo source links appear on sample cards; provenance is recorded in SAMPLE-PHOTOS.md.

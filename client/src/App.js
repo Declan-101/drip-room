@@ -2,13 +2,10 @@ import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, NavLink, Link } from 'react-router-dom';
 import './App.scss';
 import PhotoUpload from './PhotoUpload';
+import { sampleClothes, addMissingSamples } from './sampleClothes';
 const categories = ['Top', 'Bottom', 'Shoes', 'Outerwear', 'Accessory'];
 const outfitCategories = ['Top', 'Bottom', 'Shoes'];
-const starter = [
-  { id: '1', name: 'White tee', category: 'Top', color: '#f5f1e9' },
-  { id: '2', name: 'Black jeans', category: 'Bottom', color: '#292929' },
-  { id: '3', name: 'Everyday sneakers', category: 'Shoes', color: '#d2c5b2' }
-];
+const starter = sampleClothes;
 function readSaved(key, fallback) {
   try { const value = JSON.parse(localStorage.getItem(key)); return Array.isArray(value) ? value : fallback; }
   catch { return fallback; }
@@ -29,13 +26,14 @@ function Wardrobe({ items, setItems }) {
     const name = data.get('name').trim();
     if (photoBusy) { setMessage('Wait for your photo to finish preparing.'); return; }
     if (!name) { setMessage('Enter a clothing name.'); return; }
-    const item = { id: editing?.id || crypto.randomUUID(), name, category: data.get('category'), color: data.get('color'), photo };
+    const item = { ...(editing || {}), id: editing?.id || crypto.randomUUID(), name, category: data.get('category'), color: data.get('color'), photo };
     if (!setItems(editing ? items.map(existing => existing.id === editing.id ? item : existing) : [...items, item])) return;
     setMessage(editing ? 'Item updated.' : 'Item added to your wardrobe.');
     setEditing(null); setPhoto(''); form.reset();
   }
   const visible = items.filter(item => filter === 'All' || item.category === filter);
   return <><div className="page-heading"><div><p className="eyebrow">YOUR COLLECTION</p><h1>My wardrobe</h1></div><label>Category<select value={filter} onChange={e => setFilter(e.target.value)}>{['All', ...categories].map(value => <option key={value}>{value}</option>)}</select></label></div>
+    <div className="sample-wardrobe"><p>Try different looks with sample clothes, or add your own photos.</p><button type="button" className="secondary" onClick={() => { const next = addMissingSamples(items); if (setItems(next)) setMessage(next.length === items.length ? 'All sample clothes are already in your wardrobe.' : 'Sample clothes added. Your existing items are unchanged.'); }}>Add sample clothes</button></div>
     <h2 id="item-form-heading">{editing ? `Edit ${editing.name}` : 'Add a piece'}</h2>
     <form key={editing?.id || 'new'} className="add-form" onSubmit={save} aria-labelledby="item-form-heading">
       <label>Item name<input name="name" required maxLength="80" defaultValue={editing?.name || ''} placeholder="e.g. Blue denim jacket" /></label>
@@ -46,7 +44,7 @@ function Wardrobe({ items, setItems }) {
       {editing && <button type="button" className="secondary" onClick={() => { setEditing(null); setPhoto(''); setPhotoBusy(false); setMessage('Editing cancelled.'); }}>Cancel</button>}
     </form>
     <p role="status">{message}</p>
-    <div className="wardrobe-grid">{visible.map(item => <article className="piece" key={item.id}><PhotoUpload value={item.photo} name={item.name} onChange={photo => setItems(items.map(existing => existing.id === item.id ? { ...existing, photo } : existing))} /><h2>{item.name}</h2><p>{item.category}</p><div className="card-actions"><button className="text-button" aria-label={`Edit ${item.name}`} onClick={() => { setEditing(item); setPhoto(item.photo || ''); setPhotoBusy(false); setMessage('Edit the item in the form above.'); }}>Edit</button><button className="text-button" onClick={() => { setItems(items.filter(other => other.id !== item.id)); if (editing?.id === item.id) { setEditing(null); setPhoto(''); setPhotoBusy(false); } setMessage('Item removed. Saved outfits keep their original pieces.'); }} aria-label={`Remove ${item.name}`}>Remove</button></div></article>)}</div>
+    <div className="wardrobe-grid">{visible.map(item => <article className="piece" key={item.id}><PhotoUpload value={item.photo} name={item.name} onChange={photo => setItems(items.map(existing => existing.id === item.id ? { ...existing, photo } : existing))} /><h2>{item.name}</h2><p>{item.category}{item.sample && <span className="sample-tag">Sample</span>}</p>{item.source && <a className="photo-credit" href={item.source} target="_blank" rel="noreferrer">Photo source ↗</a>}<div className="card-actions"><button className="text-button" aria-label={`Edit ${item.name}`} onClick={() => { setEditing(item); setPhoto(item.photo || ''); setPhotoBusy(false); setMessage('Edit the item in the form above.'); }}>Edit</button><button className="text-button" onClick={() => { setItems(items.filter(other => other.id !== item.id)); if (editing?.id === item.id) { setEditing(null); setPhoto(''); setPhotoBusy(false); } setMessage('Item removed. Saved outfits keep their original pieces.'); }} aria-label={`Remove ${item.name}`}>Remove</button></div></article>)}</div>
     {!visible.length && <p>{items.length ? 'No pieces in this category yet.' : 'Add your first piece to get started.'}</p>}</>;
 }
 function Builder({ items, outfits, setOutfits }) {
