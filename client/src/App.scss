@@ -39,3 +39,6 @@ footer{padding:30px 5%;display:flex;justify-content:space-between;gap:20px;flex-
 @media(max-width:600px){.wardrobe-filters{grid-template-columns:1fr;p{margin:0}}}
 .install-controls { display:flex;gap:20px;justify-content:flex-end;margin-bottom:15px; }
 .offline-notice { padding:14px;border:1px solid #b7cb9d;border-radius:10px;background:#e8f0d6;font-size:12px; }
+
+// Keep mobile form text readable and prevent Safari focus zoom.
+@media(max-width:600px){input,select,textarea{font-size:16px}}
