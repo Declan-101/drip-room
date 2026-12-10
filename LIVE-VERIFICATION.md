@@ -24,3 +24,14 @@ API checks used generated verification credentials, not the owner's personal log
 A physical second phone, actual PWA installation, and full offline browser behavior have not been verified in this deployment session. Existing automated tests cover related frontend and cache behavior. Device demo data is local to its browser; cross-device saving requires signing into an account.
 
 Render's free plan sleeps when inactive. Allow startup time before a class presentation. No GAP submission was made.
+
+
+## Physical iPhone checks — December 10, 2026
+
+Tested the live site in Safari through iPhone Mirroring.
+
+- Passed: home and wardrobe render at phone width; navigation and search work (jeans returns 1 of 7 pieces).
+- Passed: Choose photo opens the native Photo Library / Take Photo / Choose File menu. No private photo was selected or uploaded.
+- Found and fixed: inherited 11px form text triggered Safari focus zoom and cropped the form. Mobile inputs/selects now use 16px. Build passed, commit a495ea0 pushed, and Render deployment dep-dcdio0tg1s2s738lv6vg succeeded. After reloading on the iPhone, focusing the item-name field kept the form within the viewport.
+- Incomplete: text entry through Mirroring was unreliable (dropped or absent characters), so phone clothing/outfit create-edit-delete flows were not verified. No test item was saved on the phone.
+- Incomplete: actual camera-roll upload, phone account synchronization, Home Screen installation, and offline behavior still require device checks. The earlier API checks do not establish that these phone UI flows pass.
