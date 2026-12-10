@@ -56,8 +56,14 @@ The device demo stays in this browser and can run offline once the app shell is 
 
 ## Deployment and submission status
 
-[DEPLOYMENT.md](DEPLOYMENT.md) and `render.yaml` prepare a Render Node service plus MongoDB Atlas. Production enforces an HTTPS origin and Secure session cookies. Real deployment still requires connecting the owner's Render/GitHub and Atlas accounts, setting the private database URI and exact HTTPS APP_ORIGIN, and verifying the live URL. Local test results are not proof of a live deployment.
+Live app: https://drip-room-declan.onrender.com
 
-Final submission needs the GitHub URL and verified HTTPS app URL. This repository remains private, so the professor needs access. No GAP submission or repository visibility change has been made.
+Deployed on Render's free Node service with a dedicated free MongoDB Atlas cluster on December 10, 2026. HTTPS and Secure session cookies are enabled. Atlas permits the two Render Oregon outbound ranges; the app database user has read/write access only to `drip_room`. Credentials remain in Render's private environment settings.
+
+Live checks passed for database readiness, signup, secure session cookies, login/logout, persistent wardrobe/outfit saves, photo upload and private ownership, account isolation, conflict detection, editing, invalid image rejection, nested-route refreshes, image loading, manifest and service-worker delivery. See [LIVE-VERIFICATION.md](LIVE-VERIFICATION.md) for scope and limits.
+
+Render's free instance sleeps when inactive, so the first request may take around a minute. Subsequent requests run normally. [DEPLOYMENT.md](DEPLOYMENT.md) documents configuration and maintenance.
+
+Submission links are the public GitHub repository https://github.com/Declan-101/drip-room and the live URL above. No GAP submission has been performed.
 
 Optional future improvements include password recovery/email verification, broader image formats and advanced outfit recommendations. These are separate from the requested class feature set.

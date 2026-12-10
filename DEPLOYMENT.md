@@ -2,7 +2,19 @@
 
 The repository is prepared for one Node web service serving both the React client and Express API. The database stores accounts, sessions, wardrobes, outfit snapshots and photos. Local files are public sample images only; no persistent Render disk is required.
 
-## Connect the accounts
+## Current deployment
+
+- Live URL: https://drip-room-declan.onrender.com
+- Render service: `drip-room-declan`, Node 24, Oregon, free plan.
+- Atlas project/cluster: `Drip Room` / `DripRoom`, free plan, Oregon.
+- Database: `drip_room`; user: `drip_room_app`, restricted read/write role.
+- Atlas IP access: `74.220.48.0/24` and `74.220.56.0/24`, approved by the owner. These are shared Render outbound ranges; authentication and TLS remain required.
+- APP_ORIGIN: `https://drip-room-declan.onrender.com`.
+- Health check: `/api/health`.
+- Session secret and database URI are private Render environment values. Never place them in this repository.
+- The service was created using Render's public Git repository workflow. Push changes to GitHub, then use **Manual Deploy > Deploy latest commit** in Render; do not assume pushes automatically deploy.
+
+## Recreate or maintain the deployment
 
 1. Sign in to MongoDB Atlas and create/select a cluster. Use a dedicated database user with read/write access to the `drip_room` database. Keep the password and connection URI private.
 2. In Atlas Network Access, permit only the outbound addresses listed for the Render service. Do not turn off database authentication or TLS verification.
@@ -22,7 +34,7 @@ The app refuses production startup without HTTPS APP_ORIGIN, MONGODB_URI and a s
 - Search, category/style filtering, optional layers, edit, cancel and delete work on a phone and laptop.
 - Install the PWA if offered. Offline mode shows the public app/device demo and clearly requires a connection for account saves. Private API/photo responses must not appear in service-worker caches.
 - Test a deliberately invalid file and an interrupted save. Errors should leave the previous saved data intact.
-- Give the professor access to the private repository, or explicitly decide to make it public after reviewing content.
+- Verify the public GitHub repository and live app links are accessible to the professor.
 
 ## Submission
 
