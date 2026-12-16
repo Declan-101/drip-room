@@ -54,6 +54,10 @@ Choose JPG, PNG or WebP up to 20 MB. The browser reduces photos to at most 1000 
 
 The device demo stays in this browser and can run offline once the app shell is cached. Account changes require a connection; failed saves leave the previous state intact. Concurrent tab changes return a conflict instead of overwriting newer data. Saved outfits retain clothing snapshots: removing a wardrobe item does not delete the saved look; editing requires replacement pieces if the original is missing.
 
+## Assignment readiness
+
+The implementation has been checked against the original Project 3 assignment. See [COMPLETION.md](COMPLETION.md) for the requirement-by-requirement evidence and remaining manual-test limits, and [SUBMISSION.md](SUBMISSION.md) for the two submission links and presentation steps. Final GAP submission remains outstanding.
+
 ## Deployment and submission status
 
 Live app: https://drip-room-declan.onrender.com

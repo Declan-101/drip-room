@@ -50,3 +50,10 @@ Tested the live site in Safari through iPhone Mirroring.
 
 - Deployed fix `2f9b54a` to Render successfully (`dep-dchglku1egvs73d4voo0`, December 16 at 2:04 PM PST). Accepted the app's update prompt and verified the live desktop Edit button focuses the populated name field; Cancel returned to Add a piece without changing the owner record.
 - Phone received and accepted the new-version reload prompt. Mirroring subsequently closed repeatedly during scrolling, including after reconnecting; direct phone edit, camera-roll upload, installation, and offline checks remain blocked by the device-control connection. Do not interpret these interruptions as an app edit/save failure or as a passed test.
+
+
+## Assignment review follow-up — December 16, 2026
+
+- Opened the existing installed desktop PWA as its own application and navigated to the signed-in wardrobe; nine saved pieces displayed. This verifies actual desktop installation/launch, not iPhone Home Screen installation.
+- Re-ran PWA shell/cache checks successfully. Both client and production server dependency audits reported zero vulnerabilities.
+- Replaced the outdated completion tracker with a requirement-by-requirement review of the original assignment and prepared SUBMISSION.md. Hosting/Atlas configuration are complete; GAP submission remains outstanding.
