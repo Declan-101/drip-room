@@ -70,3 +70,12 @@ Tested the live site in Safari through iPhone Mirroring.
 
 - After the owner opened the new icon and reconnected Mirroring, verified Drip Room running as a standalone iPhone app with no Safari address/navigation bar and the signed-in account preserved. Home Screen installation/launch now passes.
 - Requested owner-assisted camera-roll upload and an offline relaunch because private photo choice requires the owner and disabling the phone connections interrupts Mirroring. Awaiting observations; neither is marked passed yet.
+
+
+## Camera-roll upload follow-up — December 16, 2026
+
+- Owner selected a clothing screenshot in the native iPhone Photo Library for the prepared Phone upload check item. The phone displayed the selected image and Photo ready.
+- Tapped Add item on the phone; the app displayed Item added to your wardrobe.
+- Reloaded the authenticated desktop wardrobe. Phone upload check appeared with a private /api/photos/ image; verified it decoded at 460 × 1000 pixels. Camera-roll selection, phone create/save, private image persistence and cross-device image rendering pass.
+- The owner-selected Phone upload check item is retained for review (ten pieces total). It has not been deleted. Existing owner records are preserved.
+- The only outstanding physical-device scenario is an actual offline relaunch. Automated offline-shell/cache checks already pass; the physical offline scenario is not marked complete without observation or an owner report.
