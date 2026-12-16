@@ -57,3 +57,16 @@ Tested the live site in Safari through iPhone Mirroring.
 - Opened the existing installed desktop PWA as its own application and navigated to the signed-in wardrobe; nine saved pieces displayed. This verifies actual desktop installation/launch, not iPhone Home Screen installation.
 - Re-ran PWA shell/cache checks successfully. Both client and production server dependency audits reported zero vulnerabilities.
 - Replaced the outdated completion tracker with a requirement-by-requirement review of the original assignment and prepared SUBMISSION.md. Hosting/Atlas configuration are complete; GAP submission remains outstanding.
+
+
+## Physical iPhone edit retry — December 16, 2026
+
+- After the owner restarted Mirroring, live Safari search filtered to the existing Test phone check item. Its private photo rendered on the phone.
+- Mirroring scroll input did not move the page reliably. Safari Find on Page provided a working way to reach Edit and Save changes without changing the app.
+- Passed: Edit brought the populated form into view and focused the item name. Renamed the existing test item to Test phone check verified and tapped Save changes. The phone displayed Item updated. A fresh desktop reload found the renamed item, proving phone save and cross-device persistence.
+- Restored the original Test phone check name through the desktop editor and verified it saved. Existing photo and other item fields were retained.
+- Reached Safari Share > View More > Add to Home Screen. Correct Drip Room icon/name and Open as Web App enabled were visible. Tapped Add. Installation/standalone launch is not yet confirmed: the icon was not found in Spotlight and Mirroring did not respond to horizontal Home Screen scrolling. Requested the owner open the new icon manually so launch can be checked.
+- Camera-roll upload and full physical-phone offline behavior remain unverified. Do not count the earlier existing photo display as an observed camera-roll upload.
+
+- After the owner opened the new icon and reconnected Mirroring, verified Drip Room running as a standalone iPhone app with no Safari address/navigation bar and the signed-in account preserved. Home Screen installation/launch now passes.
+- Requested owner-assisted camera-roll upload and an offline relaunch because private photo choice requires the owner and disabling the phone connections interrupts Mirroring. Awaiting observations; neither is marked passed yet.
