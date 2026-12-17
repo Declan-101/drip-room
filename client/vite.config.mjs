@@ -34,7 +34,7 @@ export default defineConfig({
 
     // Load Test Environment Setup
     setupFiles: [
-      './src/setupTests.js'
+      './src/tests/setupTests.js'
     ],
 
     // Restore Mocked Functions Between Tests

@@ -1,4 +1,4 @@
-import { filterClothes } from './wardrobeFilters';
+import { filterClothes } from '../utils/wardrobeFilters';
 
 // Test Wardrobe Search, Category and Style Filters
 test(

@@ -1,7 +1,7 @@
 import {
   prepareExampleWardrobe,
   addExampleOutfits
-} from './exampleOutfits';
+} from '../data/exampleOutfits';
 
 // Test 1: Restore Missing Original Clothing Photos
 test(

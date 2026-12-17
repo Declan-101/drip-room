@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import PhotoUpload, { preparePhoto } from './PhotoUpload';
+import PhotoUpload, { preparePhoto } from '../components/PhotoUpload';
 
 // Test Variables
 let host, root, originalImage;

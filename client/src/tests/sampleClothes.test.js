@@ -1,7 +1,7 @@
 import {
   sampleClothes,
   addMissingSamples
-} from './sampleClothes';
+} from '../data/sampleClothes';
 
 // Test 1: Validate Sample Wardrobe Data
 test(

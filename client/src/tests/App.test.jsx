@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
+import App from '../App';
 
 // Test Variables
 let root, host, account, wardrobe;

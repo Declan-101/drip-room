@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { request } from './api';
+import { request } from '../services/api';
 
 export default function AccountForm({ onSuccess, onClose }) {
 

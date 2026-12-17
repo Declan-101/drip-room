@@ -1,13 +1,25 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, NavLink, Link } from 'react-router-dom';
-import './App.scss';
-import PhotoUpload from './PhotoUpload';
-import { styles, filterClothes } from './wardrobeFilters';
-import InstallApp from './InstallApp';
-import AccountForm from './AccountForm';
-import { request, uploadWardrobePhotos } from './api';
-import { sampleClothes, addMissingSamples } from './sampleClothes';
-import { prepareExampleWardrobe, addExampleOutfits } from './exampleOutfits';
+
+// Application Styles
+import './styles/App.scss';
+
+// React Components
+import PhotoUpload from './components/PhotoUpload';
+import AccountForm from './components/AccountForm';
+
+// Progressive Web Application
+import InstallApp from './pwa/InstallApp';
+
+// API Services
+import { request, uploadWardrobePhotos } from './services/api';
+
+// Utility Functions
+import { styles, filterClothes } from './utils/wardrobeFilters';
+
+// Sample Clothing and Example Outfits
+import { sampleClothes, addMissingSamples } from './data/sampleClothes';
+import { prepareExampleWardrobe, addExampleOutfits } from './data/exampleOutfits';
 
 // Wardrobe and Outfit Configuration
 const categories = ['Top', 'Bottom', 'Shoes', 'Outerwear', 'Accessory'];
