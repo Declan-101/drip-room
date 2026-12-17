@@ -1,2 +1,8 @@
+// Import Vitest Mocking Utilities
 import { vi } from 'vitest';
-globalThis.jest=vi;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+
+// Enable Jest-Compatible Mocking
+globalThis.jest = vi;
+
+// Enable React Testing Environment
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;

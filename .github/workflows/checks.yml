@@ -1,19 +1,36 @@
+# Drip Room Continuous Integration Workflow
 name: Drip Room checks
+
+# Run Checks on Pushes and Pull Requests
 on: [push, pull_request]
+
+# Configure Repository Access Permissions
 permissions:
   contents: read
+
 jobs:
+
+  # Verify Application Functionality and Security
   verify:
     runs-on: ubuntu-latest
+
+    # Configure MongoDB Testing Service
     services:
       mongo:
         image: mongo:7
         ports: ['27017:27017']
+
+        # Verify MongoDB Service Health
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1}).ok'"
           --health-interval 10s --health-timeout 5s --health-retries 10
+
     steps:
+
+      # Checkout GitHub Repository
       - uses: actions/checkout@v4
+
+      # Configure Node.js and Dependency Caching
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -21,11 +38,27 @@ jobs:
           cache-dependency-path: |
             client/package-lock.json
             server/package-lock.json
+
+      # Install Client Dependencies
       - run: npm ci --prefix client --include=dev
+
+      # Install Server Dependencies
       - run: npm ci --prefix server
+
+      # Run Client Application Tests
       - run: npm test --prefix client
+
+      # Run Server Integration Tests
       - run: npm test --prefix server
+
+      # Build Production Client Application
       - run: npm run build --prefix client
+
+      # Run Progressive Web Application Tests
       - run: node client/scripts/test-pwa.cjs
+
+      # Audit Client Dependencies for Security Vulnerabilities
       - run: npm audit --prefix client --audit-level=high
+
+      # Audit Production Server Dependencies for Security Vulnerabilities
       - run: npm audit --prefix server --omit=dev --audit-level=high

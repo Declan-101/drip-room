@@ -1,19 +1,38 @@
+# Render Web Service Configuration
 services:
   - type: web
     name: drip-room
     runtime: node
     plan: free
+
+    # Install Dependencies and Build Client Application
     buildCommand: npm ci --prefix client --include=dev && npm run build --prefix client && npm ci --prefix server --omit=dev
+
+    # Start Backend Server
     startCommand: npm start --prefix server
+
+    # Monitor Application and Database Health
     healthCheckPath: /api/health
+
+    # Environment Variables
     envVars:
+
+      # Configure Node.js Version
       - key: NODE_VERSION
         value: '24'
+
+      # Enable Production Environment
       - key: NODE_ENV
         value: production
+
+      # Automatically Generate Secure Session Secret
       - key: SESSION_SECRET
         generateValue: true
+
+      # Configure MongoDB Atlas Connection
       - key: MONGODB_URI
         sync: false
+
+      # Configure Production Application Origin
       - key: APP_ORIGIN
         sync: false
